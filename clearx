@@ -49,7 +49,7 @@ def save_command(command):
 
 def read_input():
     count = sum(save_command(command) for command in sys.stdin)
-    print(f"{count}件のコマンドを保存しました")
+    print(f"{count}件のコマンドを保存しました", file=sys.stderr)
 
 def show_history():
     CLEARX_DIR.mkdir(parents=True, exist_ok=True)
@@ -70,13 +70,13 @@ def search_history(command_name):
     if not latest_file.exists():
         print(f"{command_name}の正常終了した履歴はありません")
         return
-    print(f"$ {latest_file.read_text(encording='utf-8').strip()}")
+    print(f"$ {latest_file.read_text(encoding='utf-8').strip()}", file=sys.stderr)
 
 def install():
     bashrc = Path.home() / ".bashrc"
     content = bashrc.read_text(encoding="utf-8") if bashrc.exists() else ""
     if START_MARKER in content:
-        print("clearx is already installed.")
+        print("clearx is already installed.", file=sys.stderr)
         return
     script = shlex.quote(str(SCRIPT_PATH))
     hook = f"""
@@ -100,25 +100,25 @@ fi
 
     CLEARX_DIR.mkdir(parents=True, exist_ok=True)
 
-    print("clearx installed successfully.")
-    print("Run: source ~/.bashrc")
+    print("clearx installed successfully.", file=sys.stderr)
+    print("Run: source ~/.bashrc", file=sys.stderr)
 
 def uninstall():
     bashrc = Path.home() / ".bashrc"
     if not bashrc.exists():
-        print(".bashrc not found.")
+        print(".bashrc not found.", file=sys.stderr)
         return
     content = bashrc.read_text(encoding="utf-8")
     start = content.find(START_MARKER)
     end = content.find(END_MARKER)
     if start == -1 or end == -1:
-        print("clearx is not installed.")
+        print("clearx is not installed.", file=sys.stderr)
         return
     end += len(END_MARKER)
     content = content[:start] + content[end:]
     bashrc.write_text(content, encoding="utf-8")
-    print("clearx uninstalled.")
-    print("Restart your terminal to apply changes.")
+    print("clearx uninstalled.", file=sys.stderr)
+    print("Restart your terminal to apply changes.", file=sys.stderr)
 
 def main():
     args = sys.argv[1:]
